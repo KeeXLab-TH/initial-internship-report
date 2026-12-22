@@ -1,0 +1,98 @@
+:root {
+  /* Initial Automation LAB — Logo Palette */
+  --navy-950: #06172e;
+  --navy-900: #081f3d;
+  --navy-800: #0c2d57;
+  --navy-700: #143f75;
+
+  --blue-600: #006fd1;
+  --blue-500: #0088f5;
+  --blue-400: #3aa3ff;
+  --blue-100: #e5f3ff;
+  --blue-50: #f3f9ff;
+
+  --orange-600: #dc7609;
+  --orange-500: #f7901e;
+  --orange-400: #ffaa47;
+  --orange-100: #fff2e0;
+  --orange-50: #fff9f0;
+
+  /* Neutrals & Surfaces */
+  --bg-app: #f3f7fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef3fa;
+  --border: #dfe8f3;
+  --border-strong: #c8d7ea;
+
+  --text-primary: #0c2d57;
+  --text-secondary: #4a5f7a;
+  --text-muted: #7c90a8;
+
+  /* Semantic */
+  --success: #10b981;
+  --success-bg: #e7f9f2;
+  --warning: #f59e0b;
+  --warning-bg: #fef6e6;
+  --danger: #ef4444;
+  --danger-bg: #feecec;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 2px 8px rgba(12, 45, 87, 0.05);
+  --shadow-md: 0 8px 24px rgba(12, 45, 87, 0.08);
+  --shadow-lg: 0 18px 42px rgba(12, 45, 87, 0.14);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  --font-sans: 'Noto Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5d4e6;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb7d3;
+}

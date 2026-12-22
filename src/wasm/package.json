@@ -1,0 +1,15 @@
+{
+  "name": "internship_wasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "internship_wasm_bg.wasm",
+    "internship_wasm.js",
+    "internship_wasm.d.ts"
+  ],
+  "main": "internship_wasm.js",
+  "types": "internship_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
