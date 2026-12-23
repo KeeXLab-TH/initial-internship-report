@@ -171,6 +171,82 @@ function AuthenticatedApp() {
     };
   }, [firebaseUser, userProfile?.status]);
 
+  // Auto-sync any published shared_reports when logs or company info change
+  useEffect(() => {
+    if (!firebaseUser || userProfile?.status !== 'approved' || companies.length === 0) return;
+
+    const timer = setTimeout(async () => {
+      try {
+        const snap = await getDocs(
+          query(collection(db, 'shared_reports'), where('ownerUid', '==', firebaseUser.uid))
+        );
+        if (snap.empty) return;
+
+        await Promise.all(
+          snap.docs.map(async (repDoc) => {
+            const rep = repDoc.data();
+            const comp = companies.find((c) => c.id === rep.companyId);
+            if (!comp) return;
+
+            const filteredLogs = logs
+              .filter(
+                (l) =>
+                  l.companyId === comp.id &&
+                  l.date >= rep.startDate &&
+                  l.date <= rep.endDate
+              )
+              .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+
+            const periodStats = calcInternshipStats(
+              filteredLogs,
+              rep.startDate,
+              rep.endDate,
+              rep.endDate,
+              comp.targetHours || 480
+            );
+
+            await updateDoc(doc(db, 'shared_reports', repDoc.id), {
+              companySnapshot: {
+                name: comp.name || '',
+                logoUrl: comp.logoUrl || '',
+                industry: comp.industry || '',
+                round: comp.round || '',
+                startDate: comp.startDate || '',
+                endDate: comp.endDate || '',
+                internProfile: comp.internProfile || {},
+                department: comp.department || {},
+                supervisor: comp.supervisor || {},
+              },
+              logsSnapshot: filteredLogs.map((l) => ({
+                id: l.id || '',
+                date: l.date || '',
+                entryType: l.entryType || 'work',
+                startTime: l.startTime || '08:30',
+                endTime: l.endTime || '17:30',
+                breakMinutes: l.breakMinutes ?? 60,
+                title: l.title || '',
+                details: l.details || '',
+                learnings: l.learnings || '',
+                category: l.category || '',
+              })),
+              statsSnapshot: {
+                totalHours: periodStats.totalHours || 0,
+                totalLogs: filteredLogs.length,
+                avgHoursPerDay: periodStats.avgHoursPerDay || 0,
+                categoryBreakdown: periodStats.categoryBreakdown || [],
+              },
+              updatedAt: serverTimestamp(),
+            });
+          })
+        );
+      } catch (err) {
+        console.warn('Auto-sync shared reports skipped:', err);
+      }
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [firebaseUser, userProfile?.status, companies, logs, wasmReady]);
+
   const activeCompany = useMemo(
     () => companies.find((c) => c.id === activeCompanyId) || companies[0] || null,
     [companies, activeCompanyId]

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { Building2, Calendar, Clock, Printer, Lock, Globe, CalendarOff } from 'lucide-react';
 import { db } from '../firebase';
 import { getEntryTypeMeta } from '../data/mockData';
@@ -12,35 +12,34 @@ export default function SharedReportView({ reportId }) {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    let active = true;
-    async function loadReport() {
-      setLoading(true);
-      setErrorMsg('');
-      try {
-        const snap = await getDoc(doc(db, 'shared_reports', reportId));
-        if (!active) return;
+    setLoading(true);
+    setErrorMsg('');
+    const unsub = onSnapshot(
+      doc(db, 'shared_reports', reportId),
+      (snap) => {
         if (!snap.exists()) {
+          setReport(null);
           setErrorMsg('ไม่พบรายงานนี้ หรือลิงก์อาจถูกลบไปแล้ว');
         } else {
           const data = snap.data();
           if (!data.isPublic) {
+            setReport(null);
             setErrorMsg('เจ้าของรายงานได้ปิดการแชร์สาธารณะชั่วคราว');
           } else {
+            setErrorMsg('');
             setReport({ id: snap.id, ...data });
           }
         }
-      } catch (err) {
-        if (!active) return;
+        setLoading(false);
+      },
+      (err) => {
         console.error('Load shared report error:', err);
+        setReport(null);
         setErrorMsg('ไม่สามารถโหลดรายงานได้ (โปรดตรวจสอบสิทธิ์การเข้าถึง)');
-      } finally {
-        if (active) setLoading(false);
+        setLoading(false);
       }
-    }
-    loadReport();
-    return () => {
-      active = false;
-    };
+    );
+    return () => unsub();
   }, [reportId]);
 
   if (loading) {
