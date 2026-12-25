@@ -7,6 +7,9 @@ export const ROUND_OPTIONS = [
 
 export const WORK_CATEGORIES = [
   'พัฒนาระบบ / Coding',
+  'ออกแบบ 3D / CAD (3D Design)',
+  'งานเมคคาทรอนิกส์ / ระบบอัตโนมัติ (Mechatronics)',
+  'ประกอบ / เดินสายตู้คอนโทรล / PLC',
   'ออกแบบ UX/UI',
   'ทดสอบระบบ (QA)',
   'ส่งงาน / ปฏิบัติงานหน้างาน (On-site)',
